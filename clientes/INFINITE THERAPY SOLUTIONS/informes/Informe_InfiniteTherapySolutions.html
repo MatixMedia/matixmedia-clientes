@@ -2295,6 +2295,7 @@ function renderMeta(){
     mkKpi(isVentas?'Compras':obj==='LEADS'?'Leads':obj==='LLAMADAS'?'Llamadas':'Conv. WA',totals.results,P.results,fmt,isVentas?'Ventas e-commerce':obj==='LEADS'?'Leads generados':obj==='LLAMADAS'?'Llamadas directas (Meta ADS)':'Conversaciones','meta-accent'),
     ...(isVentas?[mkKpi('ROAS',totals.roas,P.roas,fmtX,'Retorno inversión','meta-accent')]:[mkKpiCost('CPR',totals.cpr,P.cpr,fmtM,'Costo por resultado','meta-accent')]),
     mkKpiCost('Inversión',totals.cost,P.cost,fmtM,DATA.currency,'meta-accent'),
+    mkKpiCost('CPM',totals.impr?totals.cost/totals.impr*1000:0,P.impr?P.cost/P.impr*1000:0,n=>'$'+(+n||0).toFixed(2),'Costo por 1.000 impresiones · Ref. ≤ $'+(B.cpm_max||20),'meta-accent'),
   ];
   // Seguidores Instagram y Me gusta Facebook (ambos objetivos)
   if(ch.followers_gained!=null) kpis.push(mkKpi('Seguidores IG ganados',ch.followers_gained,P.followers_gained||0,fmt,'Instagram total del período','meta-accent'));
