@@ -1551,6 +1551,7 @@ function aggregateForPrev(ch){
   const out={impr,clicks,cost,conv,results:conv,value,ctr,cpa,roas,cpr,hook_rate,completion_rate};
   out.reach=rows.reduce((s,r)=>s+(r.reach||0),0);
   out.interacciones=rows.reduce((s,r)=>s+(r.interacciones||0),0);
+  if(rows.some(r=>r.all_conv!=null)){out.all_conv=rows.reduce((s,r)=>s+(r.all_conv!=null?r.all_conv:(r.conv||0)),0);out.sec_conv=Math.max(out.all_conv-conv,0);}
   if(ch.visitas_web!=null) out.visitas_web=ch.visitas_web;
   if(ch.profile_visits!=null) out.profile_visits=ch.profile_visits;
   if(ch.llamadas_realizadas!=null){
@@ -1855,8 +1856,8 @@ function renderGoogle(){
     mkKpi('CTR',totals.ctr,P.ctr,fmtP,'Ref. ≥ 3% bueno'),
     mkKpi('Conversiones',totals.conv,P.conv,fmt,hasAll?'Primarias + llamadas de extensión':'Ventas / Leads'),
     ...(hasAll?[
-      {...mkKpi('Conv. secundarias',secConv,0,fmtC,'Chat, clic en llamar, vistas, otras'),na:true},
-      {...mkKpi('Total conversiones',allConv,0,fmtC,'Primarias + secundarias'),na:true}
+      {...mkKpi('Conv. secundarias',secConv,P.sec_conv||0,fmtC,'Chat, clic en llamar, vistas, otras'),na:P.sec_conv==null},
+      {...mkKpi('Total conversiones',allConv,P.all_conv||0,fmtC,'Primarias + secundarias'),na:P.all_conv==null}
     ]:[]),
     mkKpi('% Conv.',convRate,P.ctr?((P.conv||0)/(P.clicks||1)*100):0,fmtP,`Ref. ≥${B.cvr_min||2}% bueno`),
     mkKpiCost('Inversión',totals.cost,P.cost,fmtM,DATA.currency),
