@@ -1172,7 +1172,11 @@ const DATA = {
         "Enviar los registros confirmados en comunidad si llegan a tenerse."
        ]
       }
-     ]
+     ],
+     "inversion_override": {
+      "value": 1028414,
+      "sub": "Ads Manager · 8 nov–7 dic · campaña de leads (Masterclass)"
+     }
     },
     "tiktok": {
      "active": false
@@ -2098,7 +2102,11 @@ const DATA = {
         "No cerrar ninguno de los dos todavía: comparar con más datos en diciembre."
        ]
       }
-     ]
+     ],
+     "inversion_override": {
+      "value": 1028414,
+      "sub": "Ads Manager · 8 nov–7 dic · campaña de leads (Masterclass)"
+     }
     },
     "tiktok": {
      "active": false
@@ -4191,6 +4199,7 @@ function renderMeta(){
   if(ch.page_likes!=null) kpis.push(mkKpi('Me gusta Fb ganados',ch.page_likes,P.page_likes||0,fmt,'Página de Facebook','meta-accent'));
   if(ch.conversations_started!=null) kpis.push(mkKpi('Conversaciones iniciadas',ch.conversations_started,P.conversations_started||0,fmt,ch.conversations_note||'Mensajes iniciados (IG, WhatsApp, Messenger)','meta-accent'));
   (ch.extra_kpis||[]).forEach(k=>kpis.push({label:k.label,val:k.val,dir:'flat',pct:'',sub:k.sub||'',cls:'meta-accent',nobadge:true}));
+  if(ch.inversion_override){const ix=kpis.findIndex(k=>/^Inversi/.test(k.label)); if(ix>=0) kpis[ix]={label:kpis[ix].label,val:fmtM(ch.inversion_override.value),dir:'flat',pct:'',sub:ch.inversion_override.sub||'',cls:'meta-accent',nobadge:true};}
   renderKPIs('m-kpi-grid',kpis);
 
   // ── 02. Serie semanal ────────────────────────────
