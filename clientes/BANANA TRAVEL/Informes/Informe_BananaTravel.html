@@ -197,6 +197,7 @@ td.warn{color:var(--accent);font-family:var(--mono);font-weight:600}
   .kpi-badge.down{background:rgba(207,52,58,.3)!important;color:#CF343A!important}
 }
 
+.ads-mtab{background:transparent;border:1px solid rgba(255,255,255,.18);color:#A8A598;border-radius:5px;padding:4px 10px;font-size:11px;cursor:pointer;font-family:inherit}.ads-mtab.on{border-color:#E8C046;color:#E8C046}
 </style>
 
 <style>
@@ -696,8 +697,23 @@ td.warn{color:var(--accent);font-family:var(--mono);font-weight:600}
 
   <!-- 10. SCATTER ANUNCIOS -->
   <div class="section">
-    <div class="section-header"><span class="section-num">10</span><span class="section-title">Anuncios · Performance en el tiempo</span></div>
-    <div class="chart-host"><div class="chart-title">CTR vs Resultados por anuncio</div><div style="height:240px"><canvas id="m-scatterAds"></canvas></div></div>
+    <div class="section-header"><span class="section-num">10</span><span class="section-title">Campañas · CTR vs Resultados</span></div>
+    <div class="chart-host"><div class="chart-title">CTR vs Resultados por campaña</div><div style="height:240px"><canvas id="m-scatterAds"></canvas></div></div>
+  </div>
+
+  <!-- 10B. DESGLOSE DE ANUNCIOS POR MES -->
+  <div class="section" id="m-adsSection">
+    <div class="section-header"><span class="section-num">10B</span><span class="section-title">Anuncios · Desglose mes a mes</span></div>
+    <div class="chart-host">
+      <div class="chart-title" id="m-adsMonthlyTitle">Resultados por anuncio y mes</div>
+      <div style="display:flex;gap:6px;margin:4px 0 8px"><button type="button" class="ads-mtab" id="m-adsBtnRes" onclick="setAdsMetric('results')">Resultados</button><button type="button" class="ads-mtab" id="m-adsBtnCost" onclick="setAdsMetric('cost')">Inversión</button></div>
+      <div style="height:300px"><canvas id="m-adsMonthly"></canvas></div>
+    </div>
+    <div id="m-adsTableWrap" style="margin-top:12px">
+      <div class="chart-title" id="m-adsTableTitle"></div>
+      <div class="table-wrap"><table id="m-adsTable"><thead><tr><th>Anuncio</th><th>Campaña</th><th>Inversión</th><th>Impres.</th><th>Clics</th><th>CTR</th><th>Resultados</th><th>CPR</th></tr></thead><tbody id="m-adsBody"></tbody></table></div>
+      <div id="m-adsNote" style="font-size:11px;color:#A8A598;margin-top:6px"></div>
+    </div>
   </div>
 
   <!-- 11. RECOMENDACIONES CON BENCHMARKS -->
@@ -793,8 +809,15 @@ const DATA = {
     google: {
       active: true,
       objective: "LEADS",
-      date_min: "2026-11-01", date_max: "2026-11-20",
+      date_min: "2026-11-01", date_max: "2026-11-30",
       benchmarks: { ctr_min:2, ctr_good:5, roas_min:3, roas_good:5, cpa_max:50000, cvr_min:3, cvr_good:8 },
+      notifications: [
+        {
+          title: "Reducción del 50% en el presupuesto",
+          text: "La baja en los resultados de noviembre frente a octubre se debe a la reducción del 50% en el presupuesto de inversión. Se espera que en los próximos meses, con la inversión estable y una distribución normal del presupuesto, las métricas se vean estables.",
+          level: "warn"
+        }
+      ],
       daily_raw: [
         {date:"2026-11-01",campaign:"PMAX-USA",device:"MOBILE",impr:2,clicks:0,cost:11,conv:0,value:0},
         {date:"2026-11-03",campaign:"PMAX-USA",device:"MOBILE",impr:4,clicks:1,cost:15,conv:0,value:0},
@@ -879,48 +902,100 @@ const DATA = {
         {date:"2026-11-20",campaign:"LEADS-US",device:"MOBILE",impr:77,clicks:23,cost:18445,conv:1,value:1},
         {date:"2026-11-20",campaign:"LEADS-US",device:"TABLET",impr:4,clicks:0,cost:0,conv:0,value:0},
         {date:"2026-11-20",campaign:"PMAX-USA",device:"DESKTOP",impr:1,clicks:1,cost:96,conv:0,value:0},
-        {date:"2026-11-20",campaign:"PMAX-USA",device:"MOBILE",impr:1314,clicks:128,cost:12166,conv:4,value:4},
-        {date:"2026-11-20",campaign:"PMAX-USA",device:"TABLET",impr:8,clicks:0,cost:0,conv:0,value:0}
+        {date:"2026-11-20",campaign:"PMAX-USA",device:"MOBILE",impr:1314,clicks:129,cost:12227,conv:4,value:4},
+        {date:"2026-11-20",campaign:"PMAX-USA",device:"TABLET",impr:8,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-21",campaign:"LEADS-US",device:"DESKTOP",impr:1,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-21",campaign:"LEADS-US",device:"MOBILE",impr:91,clicks:6,cost:4913,conv:0,value:0},
+        {date:"2026-11-21",campaign:"PMAX-USA",device:"MOBILE",impr:1170,clicks:99,cost:9226,conv:5,value:5},
+        {date:"2026-11-21",campaign:"PMAX-USA",device:"TABLET",impr:7,clicks:2,cost:94,conv:0,value:0},
+        {date:"2026-11-22",campaign:"LEADS-US",device:"DESKTOP",impr:7,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-22",campaign:"LEADS-US",device:"MOBILE",impr:117,clicks:14,cost:11637,conv:1,value:1},
+        {date:"2026-11-22",campaign:"LEADS-US",device:"TABLET",impr:2,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-22",campaign:"PMAX-USA",device:"DESKTOP",impr:4,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-22",campaign:"PMAX-USA",device:"MOBILE",impr:2251,clicks:132,cost:9740,conv:6,value:6},
+        {date:"2026-11-22",campaign:"PMAX-USA",device:"TABLET",impr:21,clicks:1,cost:56,conv:0,value:0},
+        {date:"2026-11-23",campaign:"LEADS-US",device:"DESKTOP",impr:12,clicks:1,cost:3966,conv:0,value:0},
+        {date:"2026-11-23",campaign:"LEADS-US",device:"MOBILE",impr:134,clicks:11,cost:19429,conv:3,value:3},
+        {date:"2026-11-23",campaign:"LEADS-US",device:"TABLET",impr:1,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-23",campaign:"PMAX-USA",device:"DESKTOP",impr:1,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-23",campaign:"PMAX-USA",device:"MOBILE",impr:1383,clicks:135,cost:11177,conv:7,value:7},
+        {date:"2026-11-23",campaign:"PMAX-USA",device:"TABLET",impr:13,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-24",campaign:"LEADS-US",device:"DESKTOP",impr:16,clicks:1,cost:385,conv:0,value:0},
+        {date:"2026-11-24",campaign:"LEADS-US",device:"MOBILE",impr:100,clicks:10,cost:18245,conv:0,value:0},
+        {date:"2026-11-24",campaign:"LEADS-US",device:"TABLET",impr:5,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-24",campaign:"PMAX-USA",device:"DESKTOP",impr:1,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-24",campaign:"PMAX-USA",device:"MOBILE",impr:899,clicks:115,cost:9936,conv:10,value:10},
+        {date:"2026-11-24",campaign:"PMAX-USA",device:"TABLET",impr:6,clicks:1,cost:116,conv:0,value:0},
+        {date:"2026-11-25",campaign:"LEADS-US",device:"DESKTOP",impr:9,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-25",campaign:"LEADS-US",device:"MOBILE",impr:108,clicks:8,cost:15818,conv:1,value:1},
+        {date:"2026-11-25",campaign:"LEADS-US",device:"TABLET",impr:3,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-25",campaign:"PMAX-USA",device:"MOBILE",impr:933,clicks:105,cost:10141,conv:5,value:5},
+        {date:"2026-11-25",campaign:"PMAX-USA",device:"TABLET",impr:5,clicks:1,cost:50,conv:0,value:0},
+        {date:"2026-11-26",campaign:"LEADS-US",device:"DESKTOP",impr:4,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-26",campaign:"LEADS-US",device:"MOBILE",impr:68,clicks:10,cost:15842,conv:1,value:1},
+        {date:"2026-11-26",campaign:"LEADS-US",device:"TABLET",impr:2,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-26",campaign:"PMAX-USA",device:"MOBILE",impr:1105,clicks:113,cost:9300,conv:7,value:7},
+        {date:"2026-11-26",campaign:"PMAX-USA",device:"TABLET",impr:11,clicks:1,cost:25,conv:0,value:0},
+        {date:"2026-11-27",campaign:"LEADS-US",device:"DESKTOP",impr:4,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-27",campaign:"LEADS-US",device:"MOBILE",impr:96,clicks:9,cost:11730,conv:1,value:1},
+        {date:"2026-11-27",campaign:"LEADS-US",device:"TABLET",impr:2,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-27",campaign:"PMAX-USA",device:"MOBILE",impr:910,clicks:100,cost:9575,conv:3,value:3},
+        {date:"2026-11-27",campaign:"PMAX-USA",device:"TABLET",impr:6,clicks:1,cost:57,conv:0,value:0},
+        {date:"2026-11-28",campaign:"LEADS-US",device:"DESKTOP",impr:6,clicks:1,cost:124,conv:0,value:0},
+        {date:"2026-11-28",campaign:"LEADS-US",device:"MOBILE",impr:101,clicks:8,cost:12854,conv:2,value:2},
+        {date:"2026-11-28",campaign:"LEADS-US",device:"TABLET",impr:3,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-28",campaign:"PMAX-USA",device:"MOBILE",impr:1253,clicks:112,cost:8658,conv:6,value:6},
+        {date:"2026-11-28",campaign:"PMAX-USA",device:"TABLET",impr:6,clicks:0,cost:1,conv:0,value:0},
+        {date:"2026-11-29",campaign:"LEADS-US",device:"DESKTOP",impr:9,clicks:1,cost:433,conv:0,value:0},
+        {date:"2026-11-29",campaign:"LEADS-US",device:"MOBILE",impr:116,clicks:9,cost:16881,conv:1,value:1},
+        {date:"2026-11-29",campaign:"LEADS-US",device:"TABLET",impr:1,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-29",campaign:"PMAX-USA",device:"MOBILE",impr:718,clicks:86,cost:7954,conv:7.25,value:7.25},
+        {date:"2026-11-29",campaign:"PMAX-USA",device:"TABLET",impr:2,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-30",campaign:"LEADS-US",device:"DESKTOP",impr:8,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-30",campaign:"LEADS-US",device:"MOBILE",impr:50,clicks:6,cost:10804,conv:2,value:2},
+        {date:"2026-11-30",campaign:"LEADS-US",device:"TABLET",impr:1,clicks:0,cost:0,conv:0,value:0},
+        {date:"2026-11-30",campaign:"PMAX-USA",device:"MOBILE",impr:942,clicks:112,cost:9014,conv:3.75,value:3.75},
+        {date:"2026-11-30",campaign:"PMAX-USA",device:"TABLET",impr:6,clicks:2,cost:138,conv:0,value:0}
       ],
       funnel:[
-        {stage:"Impresiones",value:19246},
-        {stage:"Clics",value:1332},
-        {stage:"Conv. WA",value:73}
+        {stage:"Impresiones",value:31976},
+        {stage:"Clics",value:2546},
+        {stage:"Conv. WA",value:145}
       ],
       conv_actions:[
-        {action:"WA (WhatsApp) · Principal", conv:73, value:0, cpa:7793, pct_total:64.6},
-        {action:"Chat · Secundaria", conv:40, value:0, cpa:0, pct_total:35.4}
+        {action:"WA (WhatsApp) · Principal", conv:145, value:0, cpa:5567, pct_total:71.1},
+        {action:"Chat · Secundaria", conv:59, value:0, cpa:0, pct_total:28.9}
       ],
       conv_by_campaign:[
-        {campaign:"LEADS-US",clicks:400,conv:20,cpa:15648,value:0,roas:0,conv_rate:5.0},
-        {campaign:"PMAX-USA",clicks:932,conv:53,cpa:4829,value:0,roas:0,conv_rate:5.69}
+        {campaign:"LEADS-US",clicks:495,conv:32,cpa:14250,value:0,roas:0,conv_rate:6.46},
+        {campaign:"PMAX-USA",clicks:2051,conv:113,cpa:3108,value:0,roas:0,conv_rate:5.51}
       ],
       extensions:[
-        {name:"Sitelinks · LEADS-US (3)", clicks:676, conv:35.0},
-        {name:"Sitelinks · PMAX-USA (3)", clicks:79, conv:0.0},
-        {name:"Callouts · LEADS-US (8)", clicks:267, conv:14.0},
-        {name:"Fragmento estructurado · LEADS-US", clicks:2, conv:0.0},
-        {name:"Nombre del negocio \"BANANA TRAVEL\" · LEADS-US", clicks:319, conv:18.0},
-        {name:"Nombre del negocio \"Bana Travel\" · PMAX-USA", clicks:923, conv:89.0},
+        {name:"Sitelinks · LEADS-US (3)", clicks:753, conv:45.0},
+        {name:"Sitelinks · PMAX-USA (3)", clicks:82, conv:0.0},
+        {name:"Callouts · LEADS-US (8)", clicks:342, conv:25.0},
+        {name:"Fragmento estructurado · LEADS-US", clicks:3, conv:0.0},
+        {name:"Nombre del negocio \"BANANA TRAVEL\" · LEADS-US", clicks:368, conv:28.0},
+        {name:"Nombre del negocio \"Bana Travel\" · PMAX-USA", clicks:2037, conv:166.0},
         {name:"Nombre del negocio \"bananatravelco.com\" · PMAX-USA", clicks:4, conv:0.0},
-        {name:"Logo del negocio · LEADS-US", clicks:319, conv:18.0},
-        {name:"Logo · PMAX-USA", clicks:761, conv:68.0},
-        {name:"Imágenes de anuncio · LEADS-US (7)", clicks:20, conv:2.0}
+        {name:"Logo del negocio · LEADS-US", clicks:370, conv:28.0},
+        {name:"Logo · PMAX-USA", clicks:1875, conv:145.0},
+        {name:"Imágenes de anuncio · LEADS-US (7)", clicks:43, conv:4.0}
       ],
       countries:[
-        {country:"España", impr:12504, clicks:937, cost:356613, conv:56.0},
-        {country:"Italia", impr:4712, clicks:279, cost:102978, conv:13.0},
-        {country:"Francia", impr:1243, clicks:45, cost:44889, conv:3.0},
-        {country:"Estados Unidos", impr:427, clicks:52, cost:51964, conv:1.0},
-        {country:"Alemania", impr:234, clicks:7, cost:2954, conv:0.0},
-        {country:"Canadá", impr:126, clicks:12, cost:9479, conv:0.0}
+        {country:"España", impr:20766, clicks:1761, cost:474658, conv:107.0},
+        {country:"Italia", impr:8166, clicks:577, cost:150687, conv:29.0},
+        {country:"Francia", impr:1827, clicks:105, cost:57593, conv:4.0},
+        {country:"Estados Unidos", impr:688, clicks:76, cost:97311, conv:4.0},
+        {country:"Alemania", impr:333, clicks:10, cost:4826, conv:0.0},
+        {country:"Canadá", impr:196, clicks:17, cost:22179, conv:1.0}
       ],
       ad_performance:[]
     },
     meta: {
       active: true,
       objective: "LEADS",
-      date_min: "2026-11-01", date_max: "2026-11-22",
+      date_min: "2026-11-01", date_max: "2026-11-30",
       benchmarks: { ctr_min:1, ctr_good:3, cvr_min:1, cvr_good:3, cpr_max:80000,
         leads_evento:{malo:2,promedio_min:3,promedio_max:7,bueno_min:8,bueno_max:12,excelente:15},
         conversaciones_wa:{malo:5,promedio_min:8,promedio_max:13,bueno_min:15,bueno_max:20,excelente:25},
@@ -928,15 +1003,22 @@ const DATA = {
         ecommerce:{malo:1,promedio_min:1.5,promedio_max:2.5,bueno_min:3,bueno_max:5,excelente:6},
         roas:{malo:1.8,promedio_min:2.5,promedio_max:3.2,bueno_min:3.5,bueno_max:5.0,excelente:7.0}
       },
+      notifications: [
+        {
+          title: "Reducción del 50% en el presupuesto",
+          text: "La baja en los resultados de noviembre frente a octubre se debe a la reducción del 50% en el presupuesto de inversión. Se espera que en los próximos meses, con la inversión estable y una distribución normal del presupuesto, las métricas se vean estables.",
+          level: "warn"
+        }
+      ],
       followers_gained: null,
       page_likes: null,
       funnel_leads_detail:[
-        {stage:"Impresiones",   value:193527},
-        {stage:"Clics",         value:2527},
-        {stage:"CTR",           value:1.31, isRate:true, rateLabel:"1.31%"},
-        {stage:"Conversaciones",value:440},
-        {stage:"Leads form",    value:115},
-        {stage:"CPL form",      value:20418, isRate:true, rateLabel:"$20.4K"}
+        {stage:"Impresiones",   value:213674},
+        {stage:"Clics",         value:3091},
+        {stage:"CTR",           value:1.45, isRate:true, rateLabel:"1.45%"},
+        {stage:"Conversaciones",value:471},
+        {stage:"Leads form",    value:141},
+        {stage:"CPL form",      value:20173, isRate:true, rateLabel:"$20.2K"}
       ],
       conv_detail:[],
       calls_data:[],
@@ -944,132 +1026,156 @@ const DATA = {
       campaigns_conv:[
         {campaign:"I - MSJ - IG",results:279,conversations:279,calls:0,events:0,cost:639996,cpr:2294},
         {campaign:"R - V",results:3,conversations:3,calls:0,events:0,cost:53922,cpr:17974},
-        {campaign:"V - MSJ - IG",results:60,conversations:60,calls:0,events:0,cost:612075,cpr:10201},
-        {campaign:"CP - FORM - FB50+",results:115,conversations:13,calls:0,events:115,cost:439918,cpr:3825},
-        {campaign:"V - MSJ - IG - #2",results:85,conversations:85,calls:0,events:0,cost:602202,cpr:7085}
+        {campaign:"V - MSJ - IG",results:76,conversations:76,calls:0,events:0,cost:775880,cpr:10209},
+        {campaign:"CP - FORM - FB50+",results:141,conversations:15,calls:0,events:141,cost:609073,cpr:4320},
+        {campaign:"V - MSJ - IG - #2",results:98,conversations:98,calls:0,events:0,cost:765562,cpr:7812}
       ],
       countries:[
-        {country:"Brasil", impr:12466, clicks:505, cost:199765, results:144},
-        {country:"México", impr:39842, clicks:570, cost:480633, results:135},
-        {country:"Rep. Dominicana", impr:15566, clicks:281, cost:181412, results:68},
-        {country:"Panamá", impr:16111, clicks:226, cost:176105, results:67},
-        {country:"Costa Rica", impr:12513, clicks:176, cost:130885, results:35},
-        {country:"Puerto Rico", impr:4684, clicks:175, cost:113818, results:34},
-        {country:"Estados Unidos", impr:1452, clicks:56, cost:107499, results:27},
-        {country:"Canadá", impr:1091, clicks:47, cost:49834, results:15},
-        {country:"España", impr:29946, clicks:186, cost:338786, results:8},
-        {country:"Italia", impr:20527, clicks:94, cost:230207, results:2},
-        {country:"Portugal", impr:22996, clicks:131, cost:224550, results:2},
-        {country:"Otros (8 países)", impr:16333, clicks:80, cost:114619, results:5}
+        {country:"México", impr:44393, clicks:652, cost:591796, results:152},
+        {country:"Brasil", impr:12467, clicks:505, cost:199770, results:144},
+        {country:"Panamá", impr:18041, clicks:259, cost:214413, results:78},
+        {country:"Rep. Dominicana", impr:18903, clicks:361, cost:229191, results:75},
+        {country:"Costa Rica", impr:14161, clicks:211, cost:163784, results:41},
+        {country:"Puerto Rico", impr:5787, clicks:212, cost:150177, results:39},
+        {country:"Estados Unidos", impr:1842, clicks:74, cost:150921, results:32},
+        {country:"Canadá", impr:1322, clicks:60, cost:64343, results:17},
+        {country:"España", impr:32563, clicks:287, cost:408030, results:8},
+        {country:"Portugal", impr:25294, clicks:222, cost:273490, results:2},
+        {country:"Italia", impr:21973, clicks:153, cost:264877, results:2},
+        {country:"Otros (8 países)", impr:16928, clicks:95, cost:133641, results:7}
       ],
       daily_raw: [
-        {date:"2026-11-01",campaign:"CP - FORM - FB50+",impr:991,clicks:39,cost:28114,results:9,value:0,reach:899,leads_form:9,conv_wa:2},
-        {date:"2026-11-01",campaign:"I - MSJ - IG",impr:8625,clicks:156,cost:92817,results:36,value:0,reach:7867,leads_form:0,conv_wa:36},
-        {date:"2026-11-01",campaign:"R - V",impr:1684,clicks:4,cost:7686,results:0,value:0,reach:1618,leads_form:0,conv_wa:0},
-        {date:"2026-11-01",campaign:"V - MSJ - IG",impr:4027,clicks:33,cost:48188,results:3,value:0,reach:3637,leads_form:0,conv_wa:3},
-        {date:"2026-11-01",campaign:"V - MSJ - IG - #2",impr:3232,clicks:26,cost:48095,results:3,value:0,reach:2882,leads_form:0,conv_wa:3},
-        {date:"2026-11-02",campaign:"CP - FORM - FB50+",impr:1136,clicks:37,cost:23389,results:7,value:0,reach:1043,leads_form:7,conv_wa:2},
-        {date:"2026-11-02",campaign:"I - MSJ - IG",impr:8971,clicks:200,cost:84250,results:27,value:0,reach:8160,leads_form:0,conv_wa:27},
-        {date:"2026-11-02",campaign:"R - V",impr:1328,clicks:2,cost:5373,results:1,value:0,reach:1311,leads_form:0,conv_wa:1},
-        {date:"2026-11-02",campaign:"V - MSJ - IG",impr:3731,clicks:29,cost:43727,results:1,value:0,reach:3406,leads_form:0,conv_wa:1},
-        {date:"2026-11-02",campaign:"V - MSJ - IG - #2",impr:3217,clicks:25,cost:41430,results:4,value:0,reach:2865,leads_form:0,conv_wa:4},
-        {date:"2026-11-03",campaign:"CP - FORM - FB50+",impr:772,clicks:35,cost:20034,results:9,value:0,reach:720,leads_form:9,conv_wa:0},
-        {date:"2026-11-03",campaign:"I - MSJ - IG",impr:5305,clicks:184,cost:62286,results:49,value:0,reach:5069,leads_form:0,conv_wa:49},
-        {date:"2026-11-03",campaign:"R - V",impr:768,clicks:0,cost:3791,results:0,value:0,reach:761,leads_form:0,conv_wa:0},
-        {date:"2026-11-03",campaign:"V - MSJ - IG",impr:2202,clicks:21,cost:30050,results:5,value:0,reach:2113,leads_form:0,conv_wa:5},
-        {date:"2026-11-03",campaign:"V - MSJ - IG - #2",impr:2402,clicks:26,cost:30635,results:3,value:0,reach:2207,leads_form:0,conv_wa:3},
-        {date:"2026-11-04",campaign:"CP - FORM - FB50+",impr:1074,clicks:39,cost:20172,results:10,value:0,reach:952,leads_form:10,conv_wa:1},
-        {date:"2026-11-04",campaign:"I - MSJ - IG",impr:9736,clicks:175,cost:85884,results:43,value:0,reach:8954,leads_form:0,conv_wa:43},
-        {date:"2026-11-04",campaign:"R - V",impr:1234,clicks:3,cost:4844,results:0,value:0,reach:1217,leads_form:0,conv_wa:0},
-        {date:"2026-11-04",campaign:"V - MSJ - IG",impr:4522,clicks:32,cost:51432,results:6,value:0,reach:4153,leads_form:0,conv_wa:6},
-        {date:"2026-11-04",campaign:"V - MSJ - IG - #2",impr:4037,clicks:29,cost:49119,results:3,value:0,reach:3620,leads_form:0,conv_wa:3},
-        {date:"2026-11-05",campaign:"CP - FORM - FB50+",impr:704,clicks:27,cost:14537,results:4,value:0,reach:663,leads_form:4,conv_wa:1},
-        {date:"2026-11-05",campaign:"I - MSJ - IG",impr:6701,clicks:67,cost:58255,results:16,value:0,reach:6070,leads_form:0,conv_wa:16},
-        {date:"2026-11-05",campaign:"R - V",impr:1284,clicks:2,cost:4076,results:0,value:0,reach:1232,leads_form:0,conv_wa:0},
-        {date:"2026-11-05",campaign:"V - MSJ - IG",impr:3310,clicks:18,cost:35667,results:4,value:0,reach:3059,leads_form:0,conv_wa:4},
-        {date:"2026-11-05",campaign:"V - MSJ - IG - #2",impr:3093,clicks:15,cost:36129,results:6,value:0,reach:2769,leads_form:0,conv_wa:6},
-        {date:"2026-11-06",campaign:"CP - FORM - FB50+",impr:1022,clicks:27,cost:17998,results:2,value:0,reach:976,leads_form:2,conv_wa:0},
-        {date:"2026-11-06",campaign:"I - MSJ - IG",impr:8248,clicks:122,cost:80629,results:28,value:0,reach:7696,leads_form:0,conv_wa:28},
-        {date:"2026-11-06",campaign:"R - V",impr:2137,clicks:11,cost:5734,results:0,value:0,reach:2135,leads_form:0,conv_wa:0},
-        {date:"2026-11-06",campaign:"V - MSJ - IG",impr:3885,clicks:17,cost:39398,results:9,value:0,reach:3706,leads_form:0,conv_wa:9},
-        {date:"2026-11-06",campaign:"V - MSJ - IG - #2",impr:3567,clicks:15,cost:40986,results:7,value:0,reach:3304,leads_form:0,conv_wa:7},
-        {date:"2026-11-07",campaign:"CP - FORM - FB50+",impr:801,clicks:30,cost:15184,results:4,value:0,reach:762,leads_form:4,conv_wa:1},
-        {date:"2026-11-07",campaign:"I - MSJ - IG",impr:2224,clicks:38,cost:29565,results:13,value:0,reach:2099,leads_form:0,conv_wa:13},
-        {date:"2026-11-07",campaign:"R - V",impr:1227,clicks:3,cost:3478,results:0,value:0,reach:1214,leads_form:0,conv_wa:0},
-        {date:"2026-11-07",campaign:"V - MSJ - IG",impr:3099,clicks:7,cost:28749,results:3,value:0,reach:2919,leads_form:0,conv_wa:3},
-        {date:"2026-11-07",campaign:"V - MSJ - IG - #2",impr:2598,clicks:20,cost:29675,results:9,value:0,reach:2379,leads_form:0,conv_wa:9},
-        {date:"2026-11-08",campaign:"CP - FORM - FB50+",impr:1249,clicks:42,cost:29189,results:7,value:0,reach:1157,leads_form:7,conv_wa:0},
-        {date:"2026-11-08",campaign:"I - MSJ - IG",impr:3957,clicks:70,cost:51024,results:28,value:0,reach:3741,leads_form:0,conv_wa:28},
-        {date:"2026-11-08",campaign:"R - V",impr:1181,clicks:8,cost:5180,results:0,value:0,reach:1153,leads_form:0,conv_wa:0},
-        {date:"2026-11-08",campaign:"V - MSJ - IG",impr:3405,clicks:9,cost:33200,results:3,value:0,reach:3184,leads_form:0,conv_wa:3},
-        {date:"2026-11-08",campaign:"V - MSJ - IG - #2",impr:3001,clicks:21,cost:32087,results:6,value:0,reach:2753,leads_form:0,conv_wa:6},
-        {date:"2026-11-09",campaign:"CP - FORM - FB50+",impr:1205,clicks:54,cost:22759,results:6,value:0,reach:1097,leads_form:6,conv_wa:1},
-        {date:"2026-11-09",campaign:"I - MSJ - IG",impr:3372,clicks:36,cost:41394,results:23,value:0,reach:3262,leads_form:0,conv_wa:23},
-        {date:"2026-11-09",campaign:"R - V",impr:1743,clicks:6,cost:6206,results:0,value:0,reach:1700,leads_form:0,conv_wa:0},
-        {date:"2026-11-09",campaign:"V - MSJ - IG",impr:2871,clicks:14,cost:29869,results:6,value:0,reach:2719,leads_form:0,conv_wa:6},
-        {date:"2026-11-09",campaign:"V - MSJ - IG - #2",impr:1804,clicks:8,cost:19833,results:2,value:0,reach:1687,leads_form:0,conv_wa:2},
-        {date:"2026-11-10",campaign:"CP - FORM - FB50+",impr:890,clicks:31,cost:17038,results:8,value:0,reach:838,leads_form:8,conv_wa:1},
-        {date:"2026-11-10",campaign:"I - MSJ - IG",impr:3049,clicks:26,cost:39021,results:11,value:0,reach:2913,leads_form:0,conv_wa:11},
-        {date:"2026-11-10",campaign:"R - V",impr:2104,clicks:5,cost:5637,results:2,value:0,reach:2018,leads_form:0,conv_wa:2},
-        {date:"2026-11-10",campaign:"V - MSJ - IG",impr:2447,clicks:9,cost:23936,results:2,value:0,reach:2279,leads_form:0,conv_wa:2},
-        {date:"2026-11-10",campaign:"V - MSJ - IG - #2",impr:1884,clicks:26,cost:32166,results:9,value:0,reach:1674,leads_form:0,conv_wa:9},
-        {date:"2026-11-11",campaign:"CP - FORM - FB50+",impr:1201,clicks:38,cost:23514,results:5,value:0,reach:1109,leads_form:5,conv_wa:0},
-        {date:"2026-11-11",campaign:"I - MSJ - IG",impr:1186,clicks:12,cost:14871,results:2,value:0,reach:1140,leads_form:0,conv_wa:2},
-        {date:"2026-11-11",campaign:"R - V",impr:750,clicks:3,cost:1917,results:0,value:0,reach:749,leads_form:0,conv_wa:0},
-        {date:"2026-11-11",campaign:"V - MSJ - IG",impr:2396,clicks:12,cost:25294,results:2,value:0,reach:2302,leads_form:0,conv_wa:2},
-        {date:"2026-11-11",campaign:"V - MSJ - IG - #2",impr:1513,clicks:17,cost:26042,results:4,value:0,reach:1368,leads_form:0,conv_wa:4},
-        {date:"2026-11-12",campaign:"CP - FORM - FB50+",impr:669,clicks:28,cost:12889,results:6,value:0,reach:631,leads_form:6,conv_wa:2},
+        {date:"2026-11-01",campaign:"CP - FORM - FB50+",impr:991,clicks:39,cost:28114,results:9,value:0,reach:838,leads_form:9,conv_wa:2},
+        {date:"2026-11-01",campaign:"I - MSJ - IG",impr:8625,clicks:156,cost:92817,results:36,value:0,reach:7571,leads_form:0,conv_wa:36},
+        {date:"2026-11-01",campaign:"R - V",impr:1684,clicks:4,cost:7686,results:0,value:0,reach:1615,leads_form:0,conv_wa:0},
+        {date:"2026-11-01",campaign:"V - MSJ - IG",impr:4027,clicks:33,cost:48188,results:3,value:0,reach:3385,leads_form:0,conv_wa:3},
+        {date:"2026-11-01",campaign:"V - MSJ - IG - #2",impr:3232,clicks:26,cost:48095,results:3,value:0,reach:2903,leads_form:0,conv_wa:3},
+        {date:"2026-11-02",campaign:"CP - FORM - FB50+",impr:1136,clicks:37,cost:23389,results:7,value:0,reach:993,leads_form:7,conv_wa:2},
+        {date:"2026-11-02",campaign:"I - MSJ - IG",impr:8971,clicks:200,cost:84250,results:27,value:0,reach:8127,leads_form:0,conv_wa:27},
+        {date:"2026-11-02",campaign:"R - V",impr:1328,clicks:2,cost:5373,results:1,value:0,reach:1299,leads_form:0,conv_wa:1},
+        {date:"2026-11-02",campaign:"V - MSJ - IG",impr:3731,clicks:29,cost:43727,results:1,value:0,reach:3294,leads_form:0,conv_wa:1},
+        {date:"2026-11-02",campaign:"V - MSJ - IG - #2",impr:3217,clicks:25,cost:41430,results:4,value:0,reach:2867,leads_form:0,conv_wa:4},
+        {date:"2026-11-03",campaign:"CP - FORM - FB50+",impr:772,clicks:35,cost:20034,results:9,value:0,reach:706,leads_form:9,conv_wa:0},
+        {date:"2026-11-03",campaign:"I - MSJ - IG",impr:5305,clicks:184,cost:62286,results:49,value:0,reach:5177,leads_form:0,conv_wa:49},
+        {date:"2026-11-03",campaign:"R - V",impr:768,clicks:0,cost:3791,results:0,value:0,reach:767,leads_form:0,conv_wa:0},
+        {date:"2026-11-03",campaign:"V - MSJ - IG",impr:2202,clicks:21,cost:30050,results:5,value:0,reach:2068,leads_form:0,conv_wa:5},
+        {date:"2026-11-03",campaign:"V - MSJ - IG - #2",impr:2402,clicks:26,cost:30635,results:3,value:0,reach:2141,leads_form:0,conv_wa:3},
+        {date:"2026-11-04",campaign:"CP - FORM - FB50+",impr:1074,clicks:39,cost:20172,results:10,value:0,reach:936,leads_form:10,conv_wa:1},
+        {date:"2026-11-04",campaign:"I - MSJ - IG",impr:9736,clicks:175,cost:85884,results:43,value:0,reach:8727,leads_form:0,conv_wa:43},
+        {date:"2026-11-04",campaign:"R - V",impr:1234,clicks:3,cost:4844,results:0,value:0,reach:1194,leads_form:0,conv_wa:0},
+        {date:"2026-11-04",campaign:"V - MSJ - IG",impr:4522,clicks:32,cost:51432,results:6,value:0,reach:4183,leads_form:0,conv_wa:6},
+        {date:"2026-11-04",campaign:"V - MSJ - IG - #2",impr:4037,clicks:29,cost:49119,results:3,value:0,reach:3629,leads_form:0,conv_wa:3},
+        {date:"2026-11-05",campaign:"CP - FORM - FB50+",impr:704,clicks:27,cost:14537,results:4,value:0,reach:650,leads_form:4,conv_wa:1},
+        {date:"2026-11-05",campaign:"I - MSJ - IG",impr:6701,clicks:67,cost:58255,results:16,value:0,reach:6052,leads_form:0,conv_wa:16},
+        {date:"2026-11-05",campaign:"R - V",impr:1284,clicks:2,cost:4076,results:0,value:0,reach:1240,leads_form:0,conv_wa:0},
+        {date:"2026-11-05",campaign:"V - MSJ - IG",impr:3310,clicks:18,cost:35667,results:4,value:0,reach:2966,leads_form:0,conv_wa:4},
+        {date:"2026-11-05",campaign:"V - MSJ - IG - #2",impr:3093,clicks:15,cost:36129,results:6,value:0,reach:2813,leads_form:0,conv_wa:6},
+        {date:"2026-11-06",campaign:"CP - FORM - FB50+",impr:1022,clicks:27,cost:17998,results:2,value:0,reach:956,leads_form:2,conv_wa:0},
+        {date:"2026-11-06",campaign:"I - MSJ - IG",impr:8248,clicks:122,cost:80629,results:28,value:0,reach:7510,leads_form:0,conv_wa:28},
+        {date:"2026-11-06",campaign:"R - V",impr:2137,clicks:11,cost:5734,results:0,value:0,reach:2137,leads_form:0,conv_wa:0},
+        {date:"2026-11-06",campaign:"V - MSJ - IG",impr:3885,clicks:17,cost:39398,results:9,value:0,reach:3611,leads_form:0,conv_wa:9},
+        {date:"2026-11-06",campaign:"V - MSJ - IG - #2",impr:3567,clicks:15,cost:40986,results:7,value:0,reach:3356,leads_form:0,conv_wa:7},
+        {date:"2026-11-07",campaign:"CP - FORM - FB50+",impr:801,clicks:30,cost:15184,results:4,value:0,reach:730,leads_form:4,conv_wa:1},
+        {date:"2026-11-07",campaign:"I - MSJ - IG",impr:2224,clicks:38,cost:29565,results:13,value:0,reach:2036,leads_form:0,conv_wa:13},
+        {date:"2026-11-07",campaign:"R - V",impr:1227,clicks:3,cost:3478,results:0,value:0,reach:1184,leads_form:0,conv_wa:0},
+        {date:"2026-11-07",campaign:"V - MSJ - IG",impr:3099,clicks:7,cost:28749,results:3,value:0,reach:2859,leads_form:0,conv_wa:3},
+        {date:"2026-11-07",campaign:"V - MSJ - IG - #2",impr:2598,clicks:20,cost:29675,results:9,value:0,reach:2400,leads_form:0,conv_wa:9},
+        {date:"2026-11-08",campaign:"CP - FORM - FB50+",impr:1249,clicks:42,cost:29189,results:7,value:0,reach:1068,leads_form:7,conv_wa:0},
+        {date:"2026-11-08",campaign:"I - MSJ - IG",impr:3957,clicks:70,cost:51024,results:28,value:0,reach:3625,leads_form:0,conv_wa:28},
+        {date:"2026-11-08",campaign:"R - V",impr:1181,clicks:8,cost:5180,results:0,value:0,reach:1117,leads_form:0,conv_wa:0},
+        {date:"2026-11-08",campaign:"V - MSJ - IG",impr:3405,clicks:9,cost:33200,results:3,value:0,reach:3151,leads_form:0,conv_wa:3},
+        {date:"2026-11-08",campaign:"V - MSJ - IG - #2",impr:3001,clicks:21,cost:32087,results:6,value:0,reach:2696,leads_form:0,conv_wa:6},
+        {date:"2026-11-09",campaign:"CP - FORM - FB50+",impr:1205,clicks:54,cost:22759,results:6,value:0,reach:1033,leads_form:6,conv_wa:1},
+        {date:"2026-11-09",campaign:"I - MSJ - IG",impr:3372,clicks:36,cost:41394,results:23,value:0,reach:3161,leads_form:0,conv_wa:23},
+        {date:"2026-11-09",campaign:"R - V",impr:1743,clicks:6,cost:6206,results:0,value:0,reach:1659,leads_form:0,conv_wa:0},
+        {date:"2026-11-09",campaign:"V - MSJ - IG",impr:2871,clicks:14,cost:29869,results:6,value:0,reach:2601,leads_form:0,conv_wa:6},
+        {date:"2026-11-09",campaign:"V - MSJ - IG - #2",impr:1804,clicks:8,cost:19833,results:2,value:0,reach:1684,leads_form:0,conv_wa:2},
+        {date:"2026-11-10",campaign:"CP - FORM - FB50+",impr:890,clicks:31,cost:17038,results:8,value:0,reach:776,leads_form:8,conv_wa:1},
+        {date:"2026-11-10",campaign:"I - MSJ - IG",impr:3049,clicks:26,cost:39021,results:11,value:0,reach:2749,leads_form:0,conv_wa:11},
+        {date:"2026-11-10",campaign:"R - V",impr:2104,clicks:5,cost:5637,results:2,value:0,reach:1985,leads_form:0,conv_wa:2},
+        {date:"2026-11-10",campaign:"V - MSJ - IG",impr:2447,clicks:9,cost:23936,results:2,value:0,reach:2225,leads_form:0,conv_wa:2},
+        {date:"2026-11-10",campaign:"V - MSJ - IG - #2",impr:1884,clicks:26,cost:32166,results:9,value:0,reach:1556,leads_form:0,conv_wa:9},
+        {date:"2026-11-11",campaign:"CP - FORM - FB50+",impr:1201,clicks:38,cost:23514,results:5,value:0,reach:1102,leads_form:5,conv_wa:0},
+        {date:"2026-11-11",campaign:"I - MSJ - IG",impr:1186,clicks:12,cost:14871,results:2,value:0,reach:1154,leads_form:0,conv_wa:2},
+        {date:"2026-11-11",campaign:"R - V",impr:750,clicks:3,cost:1917,results:0,value:0,reach:750,leads_form:0,conv_wa:0},
+        {date:"2026-11-11",campaign:"V - MSJ - IG",impr:2396,clicks:12,cost:25294,results:2,value:0,reach:2219,leads_form:0,conv_wa:2},
+        {date:"2026-11-11",campaign:"V - MSJ - IG - #2",impr:1513,clicks:17,cost:26042,results:4,value:0,reach:1297,leads_form:0,conv_wa:4},
+        {date:"2026-11-12",campaign:"CP - FORM - FB50+",impr:669,clicks:28,cost:12889,results:6,value:0,reach:616,leads_form:6,conv_wa:2},
         {date:"2026-11-12",campaign:"I - MSJ - IG",impr:0,clicks:0,cost:0,results:1,value:0,reach:0,leads_form:0,conv_wa:1},
-        {date:"2026-11-12",campaign:"V - MSJ - IG",impr:1765,clicks:5,cost:16568,results:0,value:0,reach:1689,leads_form:0,conv_wa:0},
-        {date:"2026-11-12",campaign:"V - MSJ - IG - #2",impr:1612,clicks:12,cost:22601,results:4,value:0,reach:1519,leads_form:0,conv_wa:4},
-        {date:"2026-11-13",campaign:"CP - FORM - FB50+",impr:1161,clicks:36,cost:22854,results:8,value:0,reach:1078,leads_form:8,conv_wa:1},
+        {date:"2026-11-12",campaign:"V - MSJ - IG",impr:1765,clicks:5,cost:16568,results:0,value:0,reach:1688,leads_form:0,conv_wa:0},
+        {date:"2026-11-12",campaign:"V - MSJ - IG - #2",impr:1612,clicks:12,cost:22601,results:4,value:0,reach:1512,leads_form:0,conv_wa:4},
+        {date:"2026-11-13",campaign:"CP - FORM - FB50+",impr:1161,clicks:36,cost:22854,results:8,value:0,reach:1006,leads_form:8,conv_wa:1},
         {date:"2026-11-13",campaign:"I - MSJ - IG",impr:0,clicks:0,cost:0,results:1,value:0,reach:0,leads_form:0,conv_wa:1},
-        {date:"2026-11-13",campaign:"V - MSJ - IG",impr:2050,clicks:8,cost:19485,results:1,value:0,reach:1938,leads_form:0,conv_wa:1},
-        {date:"2026-11-13",campaign:"V - MSJ - IG - #2",impr:753,clicks:7,cost:12623,results:1,value:0,reach:714,leads_form:0,conv_wa:1},
-        {date:"2026-11-14",campaign:"CP - FORM - FB50+",impr:444,clicks:13,cost:10997,results:0,value:0,reach:408,leads_form:0,conv_wa:1},
+        {date:"2026-11-13",campaign:"V - MSJ - IG",impr:2050,clicks:8,cost:19485,results:1,value:0,reach:1888,leads_form:0,conv_wa:1},
+        {date:"2026-11-13",campaign:"V - MSJ - IG - #2",impr:753,clicks:7,cost:12623,results:1,value:0,reach:719,leads_form:0,conv_wa:1},
+        {date:"2026-11-14",campaign:"CP - FORM - FB50+",impr:444,clicks:13,cost:10997,results:0,value:0,reach:398,leads_form:0,conv_wa:1},
         {date:"2026-11-14",campaign:"I - MSJ - IG",impr:0,clicks:0,cost:0,results:1,value:0,reach:0,leads_form:0,conv_wa:1},
-        {date:"2026-11-14",campaign:"V - MSJ - IG",impr:1898,clicks:6,cost:21468,results:2,value:0,reach:1790,leads_form:0,conv_wa:2},
-        {date:"2026-11-14",campaign:"V - MSJ - IG - #2",impr:963,clicks:9,cost:19481,results:2,value:0,reach:882,leads_form:0,conv_wa:2},
-        {date:"2026-11-15",campaign:"CP - FORM - FB50+",impr:1025,clicks:50,cost:29587,results:5,value:0,reach:931,leads_form:5,conv_wa:0},
-        {date:"2026-11-15",campaign:"V - MSJ - IG",impr:2551,clicks:8,cost:26017,results:0,value:0,reach:2396,leads_form:0,conv_wa:0},
-        {date:"2026-11-15",campaign:"V - MSJ - IG - #2",impr:1796,clicks:24,cost:27331,results:5,value:0,reach:1658,leads_form:0,conv_wa:5},
-        {date:"2026-11-16",campaign:"CP - FORM - FB50+",impr:1098,clicks:33,cost:23912,results:6,value:0,reach:997,leads_form:6,conv_wa:0},
-        {date:"2026-11-16",campaign:"V - MSJ - IG",impr:1709,clicks:9,cost:17600,results:1,value:0,reach:1629,leads_form:0,conv_wa:1},
-        {date:"2026-11-16",campaign:"V - MSJ - IG - #2",impr:1240,clicks:6,cost:19650,results:3,value:0,reach:1135,leads_form:0,conv_wa:3},
-        {date:"2026-11-17",campaign:"CP - FORM - FB50+",impr:507,clicks:18,cost:12897,results:3,value:0,reach:475,leads_form:3,conv_wa:0},
-        {date:"2026-11-17",campaign:"V - MSJ - IG",impr:2678,clicks:7,cost:24216,results:0,value:0,reach:2519,leads_form:0,conv_wa:0},
-        {date:"2026-11-17",campaign:"V - MSJ - IG - #2",impr:1189,clicks:5,cost:17992,results:2,value:0,reach:1088,leads_form:0,conv_wa:2},
-        {date:"2026-11-18",campaign:"CP - FORM - FB50+",impr:912,clicks:32,cost:21177,results:8,value:0,reach:793,leads_form:8,conv_wa:0},
-        {date:"2026-11-18",campaign:"V - MSJ - IG",impr:997,clicks:2,cost:9776,results:0,value:0,reach:955,leads_form:0,conv_wa:0},
-        {date:"2026-11-18",campaign:"V - MSJ - IG - #2",impr:972,clicks:6,cost:17081,results:2,value:0,reach:890,leads_form:0,conv_wa:2},
-        {date:"2026-11-19",campaign:"CP - FORM - FB50+",impr:574,clicks:22,cost:15242,results:1,value:0,reach:515,leads_form:1,conv_wa:0},
-        {date:"2026-11-19",campaign:"V - MSJ - IG",impr:1419,clicks:28,cost:26626,results:5,value:0,reach:1286,leads_form:0,conv_wa:5},
-        {date:"2026-11-19",campaign:"V - MSJ - IG - #2",impr:1157,clicks:8,cost:23030,results:3,value:0,reach:1041,leads_form:0,conv_wa:3},
-        {date:"2026-11-20",campaign:"CP - FORM - FB50+",impr:746,clicks:33,cost:22606,results:5,value:0,reach:698,leads_form:5,conv_wa:0},
-        {date:"2026-11-20",campaign:"V - MSJ - IG",impr:1076,clicks:16,cost:19662,results:5,value:0,reach:984,leads_form:0,conv_wa:5},
-        {date:"2026-11-20",campaign:"V - MSJ - IG - #2",impr:1094,clicks:11,cost:21327,results:1,value:0,reach:998,leads_form:0,conv_wa:1},
-        {date:"2026-11-21",campaign:"CP - FORM - FB50+",impr:482,clicks:11,cost:13752,results:1,value:0,reach:437,leads_form:1,conv_wa:0},
-        {date:"2026-11-21",campaign:"V - MSJ - IG",impr:923,clicks:19,cost:15138,results:1,value:0,reach:855,leads_form:0,conv_wa:1},
-        {date:"2026-11-21",campaign:"V - MSJ - IG - #2",impr:610,clicks:11,cost:12268,results:1,value:0,reach:568,leads_form:0,conv_wa:1},
-        {date:"2026-11-22",campaign:"CP - FORM - FB50+",impr:808,clicks:27,cost:22077,results:1,value:0,reach:746,leads_form:1,conv_wa:0},
-        {date:"2026-11-22",campaign:"V - MSJ - IG",impr:1409,clicks:29,cost:26009,results:1,value:0,reach:1308,leads_form:0,conv_wa:1},
-        {date:"2026-11-22",campaign:"V - MSJ - IG - #2",impr:1138,clicks:27,cost:22621,results:5,value:0,reach:1077,leads_form:0,conv_wa:5}
+        {date:"2026-11-14",campaign:"V - MSJ - IG",impr:1898,clicks:6,cost:21468,results:2,value:0,reach:1721,leads_form:0,conv_wa:2},
+        {date:"2026-11-14",campaign:"V - MSJ - IG - #2",impr:963,clicks:9,cost:19481,results:2,value:0,reach:858,leads_form:0,conv_wa:2},
+        {date:"2026-11-15",campaign:"CP - FORM - FB50+",impr:1025,clicks:50,cost:29587,results:5,value:0,reach:883,leads_form:5,conv_wa:0},
+        {date:"2026-11-15",campaign:"V - MSJ - IG",impr:2551,clicks:8,cost:26017,results:0,value:0,reach:2334,leads_form:0,conv_wa:0},
+        {date:"2026-11-15",campaign:"V - MSJ - IG - #2",impr:1796,clicks:24,cost:27331,results:5,value:0,reach:1621,leads_form:0,conv_wa:5},
+        {date:"2026-11-16",campaign:"CP - FORM - FB50+",impr:1098,clicks:33,cost:23912,results:6,value:0,reach:915,leads_form:6,conv_wa:0},
+        {date:"2026-11-16",campaign:"V - MSJ - IG",impr:1709,clicks:9,cost:17600,results:1,value:0,reach:1588,leads_form:0,conv_wa:1},
+        {date:"2026-11-16",campaign:"V - MSJ - IG - #2",impr:1240,clicks:6,cost:19650,results:3,value:0,reach:1126,leads_form:0,conv_wa:3},
+        {date:"2026-11-17",campaign:"CP - FORM - FB50+",impr:507,clicks:18,cost:12897,results:3,value:0,reach:468,leads_form:3,conv_wa:0},
+        {date:"2026-11-17",campaign:"V - MSJ - IG",impr:2678,clicks:7,cost:24216,results:0,value:0,reach:2533,leads_form:0,conv_wa:0},
+        {date:"2026-11-17",campaign:"V - MSJ - IG - #2",impr:1189,clicks:5,cost:17992,results:2,value:0,reach:1064,leads_form:0,conv_wa:2},
+        {date:"2026-11-18",campaign:"CP - FORM - FB50+",impr:912,clicks:32,cost:21177,results:8,value:0,reach:762,leads_form:8,conv_wa:0},
+        {date:"2026-11-18",campaign:"V - MSJ - IG",impr:997,clicks:2,cost:9776,results:0,value:0,reach:953,leads_form:0,conv_wa:0},
+        {date:"2026-11-18",campaign:"V - MSJ - IG - #2",impr:972,clicks:6,cost:17081,results:2,value:0,reach:884,leads_form:0,conv_wa:2},
+        {date:"2026-11-19",campaign:"CP - FORM - FB50+",impr:574,clicks:22,cost:15242,results:1,value:0,reach:513,leads_form:1,conv_wa:0},
+        {date:"2026-11-19",campaign:"V - MSJ - IG",impr:1419,clicks:28,cost:26626,results:5,value:0,reach:1277,leads_form:0,conv_wa:5},
+        {date:"2026-11-19",campaign:"V - MSJ - IG - #2",impr:1157,clicks:8,cost:23030,results:3,value:0,reach:1023,leads_form:0,conv_wa:3},
+        {date:"2026-11-20",campaign:"CP - FORM - FB50+",impr:746,clicks:33,cost:22606,results:5,value:0,reach:667,leads_form:5,conv_wa:0},
+        {date:"2026-11-20",campaign:"V - MSJ - IG",impr:1076,clicks:16,cost:19662,results:5,value:0,reach:945,leads_form:0,conv_wa:5},
+        {date:"2026-11-20",campaign:"V - MSJ - IG - #2",impr:1094,clicks:11,cost:21327,results:1,value:0,reach:929,leads_form:0,conv_wa:1},
+        {date:"2026-11-21",campaign:"CP - FORM - FB50+",impr:482,clicks:11,cost:13752,results:1,value:0,reach:424,leads_form:1,conv_wa:0},
+        {date:"2026-11-21",campaign:"V - MSJ - IG",impr:923,clicks:19,cost:15138,results:1,value:0,reach:819,leads_form:0,conv_wa:1},
+        {date:"2026-11-21",campaign:"V - MSJ - IG - #2",impr:610,clicks:11,cost:12268,results:1,value:0,reach:552,leads_form:0,conv_wa:1},
+        {date:"2026-11-22",campaign:"CP - FORM - FB50+",impr:810,clicks:27,cost:22218,results:1,value:0,reach:703,leads_form:1,conv_wa:0},
+        {date:"2026-11-22",campaign:"V - MSJ - IG",impr:1409,clicks:29,cost:26009,results:1,value:0,reach:1277,leads_form:0,conv_wa:1},
+        {date:"2026-11-22",campaign:"V - MSJ - IG - #2",impr:1138,clicks:27,cost:22621,results:5,value:0,reach:1066,leads_form:0,conv_wa:5},
+        {date:"2026-11-23",campaign:"CP - FORM - FB50+",impr:1021,clicks:34,cost:25243,results:2,value:0,reach:909,leads_form:2,conv_wa:0},
+        {date:"2026-11-23",campaign:"V - MSJ - IG",impr:1177,clicks:47,cost:24545,results:2,value:0,reach:1071,leads_form:0,conv_wa:2},
+        {date:"2026-11-23",campaign:"V - MSJ - IG - #2",impr:721,clicks:15,cost:13592,results:1,value:0,reach:555,leads_form:0,conv_wa:1},
+        {date:"2026-11-24",campaign:"CP - FORM - FB50+",impr:547,clicks:31,cost:19364,results:5,value:0,reach:484,leads_form:5,conv_wa:0},
+        {date:"2026-11-24",campaign:"V - MSJ - IG",impr:1129,clicks:15,cost:19826,results:1,value:0,reach:956,leads_form:0,conv_wa:1},
+        {date:"2026-11-24",campaign:"V - MSJ - IG - #2",impr:1085,clicks:23,cost:28198,results:2,value:0,reach:951,leads_form:0,conv_wa:2},
+        {date:"2026-11-25",campaign:"CP - FORM - FB50+",impr:709,clicks:35,cost:20125,results:3,value:0,reach:647,leads_form:3,conv_wa:0},
+        {date:"2026-11-25",campaign:"V - MSJ - IG",impr:719,clicks:19,cost:15646,results:2,value:0,reach:609,leads_form:0,conv_wa:2},
+        {date:"2026-11-25",campaign:"V - MSJ - IG - #2",impr:758,clicks:24,cost:21544,results:0,value:0,reach:664,leads_form:0,conv_wa:0},
+        {date:"2026-11-26",campaign:"CP - FORM - FB50+",impr:654,clicks:22,cost:19076,results:4,value:0,reach:572,leads_form:4,conv_wa:0},
+        {date:"2026-11-26",campaign:"V - MSJ - IG",impr:954,clicks:39,cost:21258,results:2,value:0,reach:844,leads_form:0,conv_wa:2},
+        {date:"2026-11-26",campaign:"V - MSJ - IG - #2",impr:705,clicks:18,cost:18039,results:2,value:0,reach:612,leads_form:0,conv_wa:2},
+        {date:"2026-11-27",campaign:"CP - FORM - FB50+",impr:464,clicks:11,cost:15176,results:1,value:0,reach:414,leads_form:1,conv_wa:1},
+        {date:"2026-11-27",campaign:"V - MSJ - IG",impr:831,clicks:9,cost:16963,results:0,value:0,reach:713,leads_form:0,conv_wa:0},
+        {date:"2026-11-27",campaign:"V - MSJ - IG - #2",impr:842,clicks:16,cost:20158,results:2,value:0,reach:696,leads_form:0,conv_wa:2},
+        {date:"2026-11-28",campaign:"CP - FORM - FB50+",impr:427,clicks:16,cost:17921,results:2,value:0,reach:391,leads_form:2,conv_wa:0},
+        {date:"2026-11-28",campaign:"V - MSJ - IG",impr:702,clicks:21,cost:14414,results:1,value:0,reach:604,leads_form:0,conv_wa:1},
+        {date:"2026-11-28",campaign:"V - MSJ - IG - #2",impr:593,clicks:11,cost:14750,results:3,value:0,reach:526,leads_form:0,conv_wa:3},
+        {date:"2026-11-29",campaign:"CP - FORM - FB50+",impr:853,clicks:39,cost:28416,results:3,value:0,reach:706,leads_form:3,conv_wa:1},
+        {date:"2026-11-29",campaign:"V - MSJ - IG",impr:1042,clicks:17,cost:25509,results:6,value:0,reach:950,leads_form:0,conv_wa:6},
+        {date:"2026-11-29",campaign:"V - MSJ - IG - #2",impr:783,clicks:25,cost:22048,results:2,value:0,reach:734,leads_form:0,conv_wa:2},
+        {date:"2026-11-30",campaign:"CP - FORM - FB50+",impr:869,clicks:28,cost:23693,results:6,value:0,reach:785,leads_form:6,conv_wa:0},
+        {date:"2026-11-30",campaign:"V - MSJ - IG",impr:1221,clicks:23,cost:25644,results:2,value:0,reach:1100,leads_form:0,conv_wa:2},
+        {date:"2026-11-30",campaign:"V - MSJ - IG - #2",impr:1339,clicks:26,cost:25031,results:1,value:0,reach:1236,leads_form:0,conv_wa:1}
       ],
       funnel_ventas:[],
       funnel_leads:[
-        {stage:"Impresiones",   value:193527},
-        {stage:"Clics",         value:2527},
-        {stage:"Conversaciones",value:440},
-        {stage:"Leads form",    value:115}
+        {stage:"Impresiones",   value:213674},
+        {stage:"Clics",         value:3091},
+        {stage:"Conversaciones",value:471},
+        {stage:"Leads form",    value:141}
       ],
       funnel_wa:[
-        {stage:"Impresiones",    value:193527},
-        {stage:"Clics",          value:2527},
-        {stage:"Conv. Iniciadas",value:440},
-        {stage:"Nuevas Conv.",   value:440},
-        {stage:"Totales",        value:440}
+        {stage:"Impresiones",    value:213674},
+        {stage:"Clics",          value:3091},
+        {stage:"Conv. Iniciadas",value:471},
+        {stage:"Nuevas Conv.",   value:471},
+        {stage:"Totales",        value:471}
       ],
-      ad_performance:[]
+      ad_performance:[], ads_top:[{"ad":"0626 - TEST - AD20","campaign":"V - MSJ - IG - #2","cost":386144,"impr":30516,"clicks":219,"leads":0,"conv":54,"results":54},{"ad":"REELS - BFriends - AD39","campaign":"V - MSJ - IG - #2","cost":230720,"impr":11392,"clicks":131,"leads":0,"conv":33,"results":33},{"ad":"GEN - AD1 - Copia","campaign":"I - MSJ - IG","cost":224212,"impr":16874,"clicks":290,"leads":0,"conv":170,"results":170},{"ad":"CRR - PCF - AD27","campaign":"V - MSJ - IG","cost":215671,"impr":17762,"clicks":159,"leads":0,"conv":21,"results":21},{"ad":"REELS - PCF - AD42","campaign":"V - MSJ - IG","cost":214351,"impr":19946,"clicks":220,"leads":0,"conv":4,"results":4},{"ad":"CTG - JUN - AD28","campaign":"CP - FORM - FB50+","cost":180485,"impr":6275,"clicks":216,"leads":41,"conv":3,"results":41},{"ad":"AD10","campaign":"CP - FORM - FB50+","cost":134812,"impr":4999,"clicks":201,"leads":48,"conv":1,"results":48},{"ad":"REELS - PCF - AD42","campaign":"I - MSJ - IG","cost":117919,"impr":8417,"clicks":389,"leads":0,"conv":71,"results":71},{"ad":"REELBOG - AD25","campaign":"V - MSJ - IG","cost":114072,"impr":6347,"clicks":48,"leads":0,"conv":33,"results":33},{"ad":"CTG - 30s - AD22","campaign":"V - MSJ - IG","cost":75645,"impr":7625,"clicks":9,"leads":0,"conv":0,"results":0},{"ad":"AD11 #2","campaign":"CP - FORM - FB50+","cost":67535,"impr":3795,"clicks":141,"leads":18,"conv":1,"results":18},{"ad":"0626 - TEST - AD20","campaign":"V - MSJ - IG","cost":66873,"impr":3691,"clicks":39,"leads":0,"conv":11,"results":11},{"ad":"REELS - TEST - AD30","campaign":"V - MSJ - IG - #2","cost":64450,"impr":2427,"clicks":103,"leads":0,"conv":1,"results":1},{"ad":"AD14 - PCF","campaign":"I - MSJ - IG","cost":64093,"impr":12372,"clicks":36,"leads":0,"conv":1,"results":1}]
     }
     }
   },
@@ -1352,7 +1458,7 @@ const DATA = {
         {stage:"Nuevas Conv.",   value:1379},
         {stage:"Totales",        value:1379}
       ],
-      ad_performance:[]
+      ad_performance:[], ads_top:[{"ad":"0626 - TEST - AD20","campaign":"V - MSJ - IG - #2","cost":1014830,"impr":47457,"clicks":725,"leads":0,"conv":169,"results":169},{"ad":"GEN - AD1 - Copia","campaign":"I - MSJ - IG","cost":759356,"impr":46445,"clicks":1040,"leads":0,"conv":644,"results":644},{"ad":"AD10","campaign":"CP - FORM - FB50+","cost":372097,"impr":14673,"clicks":614,"leads":117,"conv":8,"results":117},{"ad":"REELS - PCF - AD42","campaign":"I - MSJ - IG","cost":345933,"impr":8484,"clicks":401,"leads":0,"conv":120,"results":120},{"ad":"CRR - PCF - AD27","campaign":"V - MSJ - IG","cost":335223,"impr":18139,"clicks":217,"leads":0,"conv":47,"results":47},{"ad":"AD14 - PCF","campaign":"I - MSJ - IG","cost":310365,"impr":30167,"clicks":213,"leads":0,"conv":25,"results":25},{"ad":"0626 - TEST - AD20","campaign":"V - MSJ - IG","cost":299884,"impr":13785,"clicks":194,"leads":0,"conv":58,"results":58},{"ad":"CRR - PCF - AD26","campaign":"I - MSJ - IG","cost":220172,"impr":26529,"clicks":444,"leads":0,"conv":11,"results":11},{"ad":"REELBOG - AD25","campaign":"V - MSJ - IG","cost":194540,"impr":7360,"clicks":82,"leads":0,"conv":58,"results":58},{"ad":"GEN - AD1","campaign":"I - MSJ - IG","cost":182661,"impr":17903,"clicks":680,"leads":0,"conv":27,"results":27},{"ad":"REELS - PCF - AD42","campaign":"V - MSJ - IG","cost":166590,"impr":4829,"clicks":172,"leads":0,"conv":48,"results":48},{"ad":"PCF - AD3","campaign":"I - MSJ - IG","cost":128325,"impr":13097,"clicks":321,"leads":0,"conv":7,"results":7},{"ad":"CRR - CTG/MDE - AD44","campaign":"V - MSJ - IG - #2","cost":122539,"impr":5748,"clicks":156,"leads":0,"conv":20,"results":20}]
     }
     }
   },
@@ -1668,7 +1774,7 @@ const DATA = {
         {stage:"Nuevas Conv.",   value:791},
         {stage:"Totales",        value:791}
       ],
-      ad_performance:[]
+      ad_performance:[], ads_top:[{"ad":"0626 - TEST - AD20","campaign":"V - MSJ - IG - #2","cost":815673,"impr":45961,"clicks":604,"leads":0,"conv":213,"results":213},{"ad":"0626 - TEST - AD20","campaign":"V - MSJ - IG","cost":664996,"impr":37027,"clicks":419,"leads":0,"conv":175,"results":175},{"ad":"AD14 - PCF","campaign":"I - MSJ - IG","cost":548490,"impr":42582,"clicks":240,"leads":0,"conv":86,"results":86},{"ad":"AD10","campaign":"CP - FORM - FB50+","cost":547185,"impr":17835,"clicks":747,"leads":172,"conv":13,"results":172},{"ad":"AD17 - PCF","campaign":"I - MSJ - IG","cost":461777,"impr":86321,"clicks":351,"leads":0,"conv":4,"results":4},{"ad":"REELS - PCF - AD42","campaign":"I - MSJ - IG","cost":302109,"impr":14804,"clicks":118,"leads":0,"conv":35,"results":35},{"ad":"CRR - PCF - AD27","campaign":"I - MSJ - IG","cost":198745,"impr":41496,"clicks":40,"leads":0,"conv":3,"results":3},{"ad":"CRR - PCF - AD26","campaign":"I - MSJ - IG","cost":184405,"impr":42519,"clicks":33,"leads":0,"conv":1,"results":1},{"ad":"0426 - RIO - AD23","campaign":"V - MSJ - IG - #2","cost":171696,"impr":26102,"clicks":456,"leads":0,"conv":0,"results":0},{"ad":"CRR - PCF - AD27","campaign":"V - MSJ - IG","cost":165998,"impr":37130,"clicks":150,"leads":0,"conv":7,"results":7},{"ad":"GEN - AD1 - Copia","campaign":"I - MSJ - IG","cost":156636,"impr":7474,"clicks":204,"leads":0,"conv":136,"results":136},{"ad":"REELS - PCF - AD42","campaign":"V - MSJ - IG","cost":131219,"impr":7935,"clicks":40,"leads":0,"conv":7,"results":7}]
     }
     }
   },
@@ -2015,7 +2121,7 @@ const DATA = {
         {stage:"Nuevas Conv.",   value:278},
         {stage:"Totales",        value:278}
       ],
-      ad_performance:[]
+      ad_performance:[], ads_top:[{"ad":"CRR - PCF - AD27","campaign":"I - MSJ - IG","cost":730112,"impr":153133,"clicks":165,"leads":0,"conv":9,"results":9},{"ad":"CRR - PCF - AD26","campaign":"I - MSJ - IG","cost":724161,"impr":146155,"clicks":150,"leads":0,"conv":3,"results":3},{"ad":"0426 - RIO - AD23","campaign":"V - MSJ - IG - #2","cost":701317,"impr":95553,"clicks":2784,"leads":0,"conv":0,"results":0},{"ad":"AD10","campaign":"CP - FORM - FB50+","cost":593192,"impr":24705,"clicks":1046,"leads":256,"conv":6,"results":256},{"ad":"CRR - PCF - AD26","campaign":"V - MSJ - IG","cost":566296,"impr":132906,"clicks":98,"leads":0,"conv":5,"results":5},{"ad":"CRR - PCF - AD27","campaign":"V - MSJ - IG","cost":533756,"impr":119916,"clicks":324,"leads":1,"conv":22,"results":22},{"ad":"AD17 - PCF","campaign":"I - MSJ - IG","cost":346303,"impr":74361,"clicks":321,"leads":0,"conv":4,"results":4},{"ad":"0126 - RIO - AD22","campaign":"V - MSJ - IG - #2","cost":271796,"impr":16260,"clicks":336,"leads":0,"conv":106,"results":106},{"ad":"AD14 - PCF","campaign":"I - MSJ - IG","cost":223618,"impr":40356,"clicks":166,"leads":0,"conv":24,"results":24},{"ad":"AD14","campaign":"R - V","cost":148481,"impr":69075,"clicks":169,"leads":0,"conv":3,"results":3},{"ad":"AD8 - 0626","campaign":"INT-MSJ-RTR-IG","cost":69774,"impr":8698,"clicks":125,"leads":0,"conv":67,"results":67},{"ad":"PCF-0526","campaign":"INT-MSJ-RTR-IG","cost":60507,"impr":11277,"clicks":12,"leads":0,"conv":0,"results":0},{"ad":"PCF - AD3","campaign":"I - MSJ - IG","cost":42257,"impr":7421,"clicks":20,"leads":0,"conv":3,"results":3}]
     }
     }
   },
@@ -2225,7 +2331,7 @@ const DATA = {
         {stage:"Nuevas Conv.",   value:274},
         {stage:"Totales",        value:274}
       ],
-      ad_performance:[]
+      ad_performance:[], ads_top:[{"ad":"CRR - PCF - AD27","campaign":"V - MSJ - IG","cost":605089,"impr":96759,"clicks":243,"leads":0,"conv":26,"results":26},{"ad":"CRR - PCF - AD26","campaign":"I - MSJ - IG","cost":430768,"impr":63881,"clicks":90,"leads":0,"conv":7,"results":7},{"ad":"CRR - PCF - AD27","campaign":"I - MSJ - IG","cost":419002,"impr":67039,"clicks":82,"leads":0,"conv":8,"results":8},{"ad":"AD10","campaign":"CP - FORM - FB50+","cost":381144,"impr":16505,"clicks":683,"leads":191,"conv":3,"results":191},{"ad":"AD8 - 0626","campaign":"INT-MSJ-RTR-IG","cost":278704,"impr":43230,"clicks":355,"leads":0,"conv":148,"results":148},{"ad":"AD12","campaign":"CP - FORM - FB50+","cost":203712,"impr":11100,"clicks":249,"leads":56,"conv":3,"results":56},{"ad":"AD14 - PCF","campaign":"I - MSJ - IG","cost":203206,"impr":19415,"clicks":77,"leads":0,"conv":27,"results":27},{"ad":"CTG - 30s - AD22","campaign":"V - MSJ - IG","cost":115906,"impr":10496,"clicks":7,"leads":0,"conv":1,"results":1},{"ad":"PCF-0526","campaign":"INT-MSJ-RTR-IG","cost":83192,"impr":10744,"clicks":15,"leads":0,"conv":0,"results":0},{"ad":"AD17 - PCF","campaign":"I - MSJ - IG","cost":79821,"impr":10267,"clicks":36,"leads":0,"conv":1,"results":1},{"ad":"AD14","campaign":"R - V","cost":76732,"impr":28421,"clicks":45,"leads":0,"conv":6,"results":6}]
     }
     }
   },
@@ -2394,7 +2500,7 @@ const DATA = {
         {stage:"Nuevas Conv.",   value:180},
         {stage:"Totales",        value:180}
       ],
-      ad_performance:[]
+      ad_performance:[], ads_top:[{"ad":"AD17 - PCF","campaign":"I - MSJ - IG","cost":832299,"impr":82329,"clicks":359,"leads":0,"conv":0,"results":0},{"ad":"AD12","campaign":"CP - FORM - FB50+","cost":455827,"impr":21165,"clicks":495,"leads":87,"conv":8,"results":87},{"ad":"0626 - TEST - AD20","campaign":"V - MSJ - IG","cost":167482,"impr":13021,"clicks":22,"leads":0,"conv":2,"results":2},{"ad":"AD8 - 0626","campaign":"INT-MSJ-RTR-IG","cost":146219,"impr":20304,"clicks":196,"leads":5,"conv":126,"results":126},{"ad":"PCF-0526","campaign":"INT-MSJ-RTR-IG","cost":135274,"impr":13937,"clicks":16,"leads":0,"conv":1,"results":1},{"ad":"AD14 - PCF","campaign":"I - MSJ - IG","cost":114890,"impr":11369,"clicks":15,"leads":0,"conv":7,"results":7},{"ad":"AD14","campaign":"R - V","cost":103352,"impr":30914,"clicks":48,"leads":0,"conv":11,"results":11},{"ad":"AD8","campaign":"I - MSJ - IG","cost":54302,"impr":4687,"clicks":4,"leads":0,"conv":0,"results":0},{"ad":"AD16","campaign":"I - MSJ - IG","cost":42930,"impr":2984,"clicks":97,"leads":0,"conv":0,"results":0}]
     }
     }
   },
@@ -3002,6 +3108,42 @@ function applySeccionVisibility(canal){
   });
 }
 // ─────────────────────────────────────────────────────────────────────────
+
+
+// ── 10B. Desglose de anuncios por mes ─────────────
+window._adsMetric=window._adsMetric||'results';
+function setAdsMetric(m){window._adsMetric=m;renderMetaAds(window._adsCh);}
+function renderMetaAds(ch){
+  window._adsCh=ch;
+  const sec=document.getElementById('m-adsSection');if(!sec)return;
+  const months=(DATA.months||[]).filter(m=>m.channels&&m.channels.meta&&(m.channels.meta.ads_top||[]).length).slice().reverse();
+  if(!months.length){sec.style.display='none';return;}
+  sec.style.display='';
+  const metric=window._adsMetric;
+  document.getElementById('m-adsBtnRes').classList.toggle('on',metric==='results');
+  document.getElementById('m-adsBtnCost').classList.toggle('on',metric==='cost');
+  document.getElementById('m-adsMonthlyTitle').textContent=(metric==='results'?'Resultados':'Inversión')+' por anuncio y mes';
+  const labels=months.map(m=>getMonthName(m.channels.meta.date_min).replace(/ 20\d\d$/,''));
+  const tot={};
+  months.forEach(m=>m.channels.meta.ads_top.forEach(a=>{tot[a.ad]=(tot[a.ad]||0)+a.cost;}));
+  const top=Object.keys(tot).sort((a,b)=>tot[b]-tot[a]).slice(0,8);
+  const pal=['#1877F2','#199477','#CF343A','#E8C046','#A78BFA','#F28C38','#4FB3D9','#E56BA8'];
+  const ds=top.map((ad,i)=>({label:ad,backgroundColor:pal[i],data:months.map(m=>m.channels.meta.ads_top.filter(a=>a.ad===ad).reduce((s,a)=>s+a[metric],0))}));
+  ds.push({label:'Otros anuncios',backgroundColor:'#6B6A63',data:months.map(m=>m.channels.meta.ads_top.filter(a=>!top.includes(a.ad)).reduce((s,a)=>s+a[metric],0))});
+  const el=document.getElementById('m-adsMonthly');destroyC('m-adsMonthly');
+  CHARTS['m-adsMonthly']=new Chart(el,{type:'bar',data:{labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:{color:'#A8A598',font:{size:10}}},tooltip:{...TP(),callbacks:{label:c=>' '+c.dataset.label+': '+(metric==='cost'?fmtM(c.raw):c.raw)}}},
+    scales:{x:{stacked:true,ticks:{color:'#A8A598',font:{size:10}},grid:{color:'rgba(255,255,255,0.04)'}},y:{stacked:true,ticks:{color:'#A8A598',font:{size:10},callback:v=>metric==='cost'?'$'+Math.round(v/1000)+'K':v},grid:{color:'rgba(255,255,255,0.04)'}}}}});
+  const wrap=document.getElementById('m-adsTableWrap');
+  const ads=(ch&&ch.ads_top)||[];
+  if(!ads.length){wrap.style.display='none';return;}
+  wrap.style.display='';
+  document.getElementById('m-adsTableTitle').textContent='Anuncios de '+getMonthName(ch.date_min)+' · top por inversión';
+  const rows=ads.slice().sort((a,b)=>b.results-a.results||b.cost-a.cost);
+  document.getElementById('m-adsBody').innerHTML=rows.map(a=>`<tr><td>${a.ad}</td><td>${a.campaign}</td><td>${fmtM(a.cost)}</td><td>${a.impr.toLocaleString('es-CO')}</td><td>${a.clicks.toLocaleString('es-CO')}</td><td>${a.impr?(a.clicks/a.impr*100).toFixed(2)+'%':'—'}</td><td>${a.results}</td><td>${a.results?fmtM(a.cost/a.results):'—'}</td></tr>`).join('');
+  const sp=ads.reduce((s,a)=>s+a.cost,0),tc=(ch.campaigns_conv||[]).reduce((s,c)=>s+(+c.cost||0),0);
+  document.getElementById('m-adsNote').textContent='Top '+ads.length+' anuncios por inversión'+(tc?` (${Math.round(sp/tc*100)}% de la inversión del mes)`:'')+'. Un mismo anuncio puede correr en varias campañas; resultados = leads en CP - FORM y conversaciones iniciadas en el resto.';
+}
 
 function getMonthName(d){
   if(!d)return'';
@@ -3887,6 +4029,8 @@ function renderMeta(){
         }});
     }
   }
+
+  renderMetaAds(ch);
 
   // ── 11. Benchmarks + Recomendaciones ─────────────
   renderMetaBenchmarks(ch,obj);
