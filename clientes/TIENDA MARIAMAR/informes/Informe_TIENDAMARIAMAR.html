@@ -2018,6 +2018,7 @@ function addConvRateCard(){
   grid.insertAdjacentHTML('beforeend', html);
 }
 
+// (2026-12-10) El embudo de VENTAS se describe con compras (tasa clic→compra y costo por compra), ya no con "retención".
 // FIX SEMÁFORO — renderFunnelEl usa una escala genérica (>60% bueno, >30%
 // medio, si no malo) pensada para etapas tipo carrito→checkout. Aplicada a
 // Impresiones→Clics (CTR) da falsos "criticos" porque un CTR sano es
@@ -2043,7 +2044,7 @@ function fixFunnelSemaforo(containerId){
       var ctrGood = B.ctr_good!=null?B.ctr_good:3;
       var cls = ctr>=ctrGood?'good':ctr>=ctrMin?'warn':'bad';
       pctEl.className = 'funnel-ret-pct '+cls;
-      pctEl.textContent = ctr.toFixed(2)+'% retención (CTR vs. benchmark '+ctrMin+'–'+ctrGood+'%)';
+      pctEl.textContent = ctr.toFixed(2)+'% de las impresiones llegan a clic (CTR vs. benchmark '+ctrMin+'–'+ctrGood+'%)';
     }
   }
   if(retEls.length >= 2 && funnel && funnel[1] && funnel[2]){
@@ -2053,7 +2054,12 @@ function fixFunnelSemaforo(containerId){
       var ec = B.ecommerce || {malo:1, bueno_min:3};
       var cls2 = cvr>=ec.bueno_min?'good':cvr>=ec.malo?'warn':'bad';
       pctEl2.className = 'funnel-ret-pct '+cls2;
-      pctEl2.textContent = cvr.toFixed(2)+'% retención (conv. rate vs. benchmark ecommerce >'+ec.bueno_min+'%)';
+      var costTot = 0;
+      if(ch && ch.daily_raw){ ch.daily_raw.forEach(function(r){ costTot += r.cost||0; }); }
+      var compras = funnel[2].value||0;
+      var cpc = compras ? Math.round(costTot/compras) : 0;
+      pctEl2.textContent = cvr.toFixed(2)+'% de los clics terminan en compra (benchmark ecommerce >'+ec.bueno_min+'%)'
+        + (compras ? ' · '+compras.toLocaleString('es-CO')+' compras · costo por compra $'+cpc.toLocaleString('es-CO') : '');
     }
   }
   var fugaBadges = el.querySelectorAll('.badge-fuga');
